@@ -1,0 +1,78 @@
+<div class="page" [class.page--with-grid]="displayGrid">
+  @if (!displayGrid) {
+  <!-- Écran d'intro : titre + input centré -->
+  <div class="intro">
+    <h1>Memento Mori</h1>
+    <p class="subtitle">
+      Chaque carré représente une semaine de ta vie. Entre ta date de naissance
+      pour voir le temps déjà vécu… et celui qui reste.
+    </p>
+
+    <div class="date-card">
+      <label>
+        Ta date de naissance
+        <input
+          type="date"
+          [(ngModel)]="birthDateStr"
+          (keyup.enter)="confirmBirthDate()"
+        />
+      </label>
+      <button type="button" (click)="confirmBirthDate()">
+        Voir ma vie en semaines
+      </button>
+    </div>
+  </div>
+  } @else {
+  <!-- Vue principale : titre + grille -->
+  <header class="header">
+    <div>
+      <h1>Memento Mori</h1>
+      <p class="subtitle">
+        Chaque carré représente une semaine. Les cases colorées sont déjà
+        derrière toi.
+      </p>
+    </div>
+    <div class="controls">
+      <label>
+        Date de naissance
+        <input
+          type="date"
+          [(ngModel)]="birthDateStr"
+          (change)="changeBirthDate()"
+        />
+      </label>
+      <div class="info">
+        Semaines vécues : {{ weeksLived }} /
+        {{ lifeExpectancy * weeksPerYear }} • {{ progressPercent }} %
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="calendar-wrapper">
+      <div class="calendar">
+        @for (year of rows; track year; let y = $index) {
+        <div class="year-row">
+          <div class="weeks-row">
+            @for (week of cols; track week; let x = $index) {
+            <div class="week-box" [class.lived]="isWeekLived(y, x)"></div>
+            }
+          </div>
+
+          @if (shouldShowYearLabel(y)) {
+          <span class="year-label">{{ y + 1 }}</span>
+          }
+        </div>
+        }
+      </div>
+    </section>
+
+    @if (quote) {
+    <section class="quote">
+      <p class="quote-text">"{{ quote!.text }}"</p>
+      <p class="quote-author">– {{ quote!.author }}</p>
+    </section>
+    }
+  </main>
+  }
+</div>
