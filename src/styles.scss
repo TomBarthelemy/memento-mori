@@ -1,8 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+
 :root {
-  --week-box-size: clamp(6px, 1.2vw, 16px);
-  --week-box-gap: clamp(1px, 0.15vw, 5px);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Manrope', 'Segoe UI', sans-serif;
+  --page-bg: #07090b;
+  --panel-bg: #101519;
+  --panel-border: rgba(214, 191, 166, 0.12);
+  --text-strong: #f5ede2;
+  --text-primary: #e7ddd1;
+  --text-soft: rgba(231, 221, 209, 0.82);
+  --text-muted: rgba(214, 191, 166, 0.68);
+  --accent: #d8b07b;
 }
 
-body{
-    margin: 0;
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background:
+    radial-gradient(circle at top, rgba(152, 104, 65, 0.18), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(87, 31, 33, 0.22), transparent 30%),
+    linear-gradient(180deg, #0b0d10 0%, #07090b 45%, #050608 100%);
+  color: var(--text-primary);
+}
+
+* {
+  box-sizing: border-box;
 }

@@ -1,78 +1,52 @@
-<div class="page" [class.page--with-grid]="displayGrid">
-  @if (!displayGrid) {
-  <!-- Écran d'intro : titre + input centré -->
-  <div class="intro">
-    <h1>Memento Mori</h1>
-    <p class="subtitle">
-      Chaque carré représente une semaine de ta vie. Entre ta date de naissance
-      pour voir le temps déjà vécu… et celui qui reste.
-    </p>
-
-    <div class="date-card">
-      <label>
-        Ta date de naissance
-        <input
-          type="date"
-          [(ngModel)]="birthDateStr"
-          (keyup.enter)="confirmBirthDate()"
-        />
-      </label>
-      <button type="button" (click)="confirmBirthDate()">
-        Voir ma vie en semaines
-      </button>
-    </div>
-  </div>
-  } @else {
-  <!-- Vue principale : titre + grille -->
-  <header class="header">
-    <div>
-      <h1>Memento Mori</h1>
-      <p class="subtitle">
-        Chaque carré représente une semaine. Les cases colorées sont déjà
-        derrière toi.
-      </p>
-    </div>
-    <div class="controls">
-      <label>
-        Date de naissance
-        <input
-          type="date"
-          [(ngModel)]="birthDateStr"
-          (change)="changeBirthDate()"
-        />
-      </label>
-      <div class="info">
-        Semaines vécues : {{ weeksLived }} /
-        {{ lifeExpectancy * weeksPerYear }} • {{ progressPercent }} %
-      </div>
-    </div>
-  </header>
-
+<div class="page">
   <main class="main">
-    <section class="calendar-wrapper">
-      <div class="calendar">
-        @for (year of rows; track year; let y = $index) {
-        <div class="year-row">
-          <div class="weeks-row">
-            @for (week of cols; track week; let x = $index) {
-            <div class="week-box" [class.lived]="isWeekLived(y, x)"></div>
-            }
+    @if (!showCalendar) {
+      <section class="welcome-card">
+        <h1>Memento Mori</h1>
+        <form class="welcome-form" (ngSubmit)="startCalendar()" autocomplete="off">
+          <label>
+            Date de naissance
+            <input type="date" [(ngModel)]="birthDateStr" name="birthDate" required maxlength="10" pattern="\\d{4}-\\d{2}-\\d{2}" (input)="onDateInput($event)" />
+          </label>
+          <label>
+            Durée de vie (années)
+            <input type="number" [(ngModel)]="lifeExpectancy" name="lifeExpectancy" min="10" max="120" required />
+          </label>
+          <button type="submit" [disabled]="!birthDateStr || !lifeExpectancy" class="date-validate-btn">Voir mon calendrier</button>
+        </form>
+      </section>
+    }
+    @if (showCalendar) {
+      <section class="board-card">
+        <div class="board-head">
+          <button type="button" class="reset-btn" (click)="reset()" title="Changer la date" aria-label="Retour">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+          <p>Chaque case représente une semaine vécue ou à venir.</p>
+          <div class="legend">
+            <span class="legend-chip legend-chip--lived"></span>
+            <span>déjà vécue</span>
           </div>
-
-          @if (shouldShowYearLabel(y)) {
-          <span class="year-label">{{ y + 1 }}</span>
+        </div>
+        <div class="calendar">
+          @for (year of rows; track year; let y = $index) {
+          <div class="year-row-grid">
+            <span class="year-label-grid">{{ shouldShowYearLabel(y) ? (y + 1) : '\u00A0' }}</span>
+            <div class="weeks-row-grid">
+              @for (week of cols; track week; let x = $index) {
+              <div class="week-box" [class.lived]="isWeekLived(y, x)"></div>
+              }
+            </div>
+          </div>
           }
         </div>
+        @if (quote) {
+        <blockquote class="quote">
+          <p class="quote-text">{{ quote!.text }}</p>
+          <footer class="quote-author">{{ quote!.author }}</footer>
+        </blockquote>
         }
-      </div>
-    </section>
-
-    @if (quote) {
-    <section class="quote">
-      <p class="quote-text">"{{ quote!.text }}"</p>
-      <p class="quote-author">– {{ quote!.author }}</p>
-    </section>
+      </section>
     }
   </main>
-  }
 </div>

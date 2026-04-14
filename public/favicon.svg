@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Memento Mori icon">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#15191d"/>
+      <stop offset="100%" stop-color="#07090b"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#d6b183"/>
+      <stop offset="100%" stop-color="#8d6541"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <path d="M18 54V26c0-7.7 6.3-14 14-14s14 6.3 14 14v28H18Z" fill="url(#stone)"/>
+  <path d="M21 51V27c0-6.1 4.9-11 11-11s11 4.9 11 11v24H21Z" fill="#15191d" opacity="0.72"/>
+  <circle cx="27.5" cy="29.5" r="3.5" fill="#d6b183"/>
+  <circle cx="36.5" cy="29.5" r="3.5" fill="#d6b183"/>
+  <path d="M32 35l3 4h-6l3-4Z" fill="#d6b183"/>
+  <path d="M25 44c2.5-2.2 11.5-2.2 14 0" fill="none" stroke="#d6b183" stroke-linecap="round" stroke-width="2.4"/>
+  <path d="M30.5 19h3v10h-3z" fill="#d6b183" opacity="0.92"/>
+  <path d="M27 22.5h10v3H27z" fill="#d6b183" opacity="0.92"/>
+</svg>

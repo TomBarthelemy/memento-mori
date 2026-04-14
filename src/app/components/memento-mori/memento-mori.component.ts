@@ -14,18 +14,21 @@ interface Quote {
   styleUrls: ['./memento-mori.component.scss'],
 })
 export class MementoMoriComponent implements OnDestroy {
+  // UI state
+  showCalendar = false;
+
+  // Inputs
   birthDateStr = '';
-  lifeExpectancy = 90;
+  lifeExpectancy = 80; // valeur par défaut plus réaliste
   weeksPerYear = 52;
 
-  weeksLived = 0;        // valeur finale
-  animatedWeeks = 0;     // valeur utilisée pour l'affichage
+  // Calculated
+  weeksLived = 0;
+  animatedWeeks = 0;
   rows: number[] = [];
   cols: number[] = [];
 
-  displayGrid = false;
-  private animationId: any = null;
-
+  private animationId: number | null = null;
   quote: Quote | null = null;
 
   private quotes: Quote[] = [
@@ -45,14 +48,45 @@ export class MementoMoriComponent implements OnDestroy {
       text: 'On a deux vies, et la deuxième commence quand on se rend compte qu\'on n\'en a qu\'une.',
       author: 'Confucius',
     },
+    {
+      text: 'La mort n\'est pas l\'opposé de la vie, mais une part intime de celle-ci.',
+      author: 'Haruki Murakami',
+    },
+    {
+      text: 'Le temps ne nous est pas donné, il nous est prêté.',
+      author: 'Antoine de Saint-Exupéry',
+    },
+    {
+      text: 'Rappelle-toi que tu vas mourir, et tout devient plus simple.',
+      author: 'Inspiré du stoïcisme',
+    },
+    {
+      text: 'Chaque journée est une vie entière en miniature.',
+      author: 'Sénèque',
+    },
   ];
+
 
   constructor() {
     this.initGrid();
+    this.pickRandomQuote();
   }
 
   ngOnDestroy(): void {
     this.clearAnimation();
+  }
+
+  onDateInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.value.length > 10) {
+      input.value = input.value.slice(0, 10);
+      this.birthDateStr = input.value;
+    }
+    const match = input.value.match(/^(\d{5,})/);
+    if (match) {
+      input.value = input.value.replace(/^(\d{4})\d+/, '$1');
+      this.birthDateStr = input.value;
+    }
   }
 
   private initGrid(): void {
@@ -60,9 +94,20 @@ export class MementoMoriComponent implements OnDestroy {
     this.cols = Array.from({ length: this.weeksPerYear }, (_, i) => i);
   }
 
+  startCalendar(): void {
+    if (!this.birthDateStr || !this.lifeExpectancy || this.lifeExpectancy < 10) return;
+    this.initGrid();
+    this.calculateWeeks();
+    this.pickRandomQuote();
+    this.animatedWeeks = 0;
+    this.showCalendar = true;
+    setTimeout(() => this.startAnimation(), 300);
+  }
+
   private calculateWeeks(): void {
     if (!this.birthDateStr) {
       this.weeksLived = 0;
+      this.animatedWeeks = 0;
       return;
     }
 
@@ -78,49 +123,62 @@ export class MementoMoriComponent implements OnDestroy {
     this.weeksLived = Math.max(0, Math.min(weeks, totalWeeks));
   }
 
-  confirmBirthDate(): void {
-    if (!this.birthDateStr) {
-      return;
-    }
 
-    this.calculateWeeks();
-    this.displayGrid = true;
-    this.pickRandomQuote();
-    this.startAnimation();
+  private animationTimeout: any = null;
+
+  confirmBirthDate(): void {
+    this.startCalendar();
   }
 
-  changeBirthDate(): void {
-    // pour le cas où tu modifies la date après coup
-    this.calculateWeeks();
-    this.startAnimation();
+  reset(): void {
+    this.showCalendar = false;
+    this.animatedWeeks = 0;
+    this.weeksLived = 0;
+    this.birthDateStr = '';
+    this.lifeExpectancy = 80;
   }
 
   private startAnimation(): void {
+    const startValue = this.animatedWeeks;
+    const endValue = this.weeksLived;
     this.clearAnimation();
-
-    this.animatedWeeks = 0;
-
-    if (this.weeksLived === 0) {
+    if (endValue === 0) {
+      this.animatedWeeks = 0;
       return;
     }
-
-    // vitesse : plus il y a de semaines, plus on incrémente par "paquets"
-    const step = Math.max(1, Math.floor(this.weeksLived / 400)); // ajuste si tu veux
-    const interval = 10; // ms
-
-    this.animationId = setInterval(() => {
-      this.animatedWeeks += step;
-
-      if (this.animatedWeeks >= this.weeksLived) {
-        this.animatedWeeks = this.weeksLived;
-        this.clearAnimation();
+    // Si la grille est très grande, saute l’animation
+    if (this.lifeExpectancy * this.weeksPerYear > 5200) {
+      this.animatedWeeks = endValue;
+      return;
+    }
+    const distance = Math.abs(endValue - startValue);
+    const duration = Math.min(500, Math.max(120, distance * 0.08));
+    const startTime = performance.now();
+    const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let lastFrame = 0;
+    const animate = (currentTime: number) => {
+      if (currentTime - lastFrame < 36) {
+        this.animationId = requestAnimationFrame(animate);
+        return;
       }
-    }, interval);
+      lastFrame = currentTime;
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easedProgress = ease(progress);
+      this.animatedWeeks = Math.round(startValue + (endValue - startValue) * easedProgress);
+      if (progress >= 1) {
+        this.animatedWeeks = endValue;
+        this.clearAnimation();
+        return;
+      }
+      this.animationId = requestAnimationFrame(animate);
+    };
+    this.animationId = requestAnimationFrame(animate);
   }
 
   private clearAnimation(): void {
-    if (this.animationId) {
-      clearInterval(this.animationId);
+    if (this.animationId !== null) {
+      cancelAnimationFrame(this.animationId);
       this.animationId = null;
     }
   }
